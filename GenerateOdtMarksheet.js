@@ -385,11 +385,11 @@ async function addDuplicateChip(pdfPath) {
     const pdfDoc = await PDFDocument.load(existingPdfBytes);
     const font = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
     const chipW = 72;
-    const chipH = 18;
+    const chipH = 16;
     for (const page of pdfDoc.getPages()) {
-        const { width, height } = page.getSize();
-        const x = width - chipW - 29;
-        const y = height - chipH - 174;
+        const { height } = page.getSize();
+        const x = 34;
+        const y = height - chipH - 162;
         page.drawRectangle({
             x,
             y,
