@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const axios = require('axios');
 const FormData = require('form-data');
-const { PDFDocument, rgb, StandardFonts } = require('pdf-lib');
+const { PDFDocument, rgb, StandardFonts, degrees } = require('pdf-lib');
 require('dotenv').config({ path: '../.env' });
 const JOB_URL = process.env.JOB_URL;
 const school = process.env.SCHOOL_ID;
@@ -48,30 +48,22 @@ const generate_pdf = process.env.GENERATE_PDF;
         if (process.env.IS_DUPLICATE === 'true') {
             const pdfDoc = await PDFDocument.load(fs.readFileSync(mergedPdfPath));
             const font = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
-            const chipW = 72;
-            const chipH = 16;
+            const text = 'DUPLICATE';
+            const textSize = 72;
+            const textWidth = font.widthOfTextAtSize(text, textSize);
+            const angle = Math.PI / 4;
             for (const page of pdfDoc.getPages()) {
-                const { height } = page.getSize();
-                const x = 34;
-                const y = height - chipH - 162;
-                page.drawRectangle({
+                const { width, height } = page.getSize();
+                const x = width / 2 - (textWidth / 2) * Math.cos(angle) + (textSize / 2) * Math.sin(angle);
+                const y = height / 2 - (textWidth / 2) * Math.sin(angle) - (textSize / 2) * Math.cos(angle);
+                page.drawText(text, {
                     x,
                     y,
-                    width: chipW,
-                    height: chipH,
-                    color: rgb(254 / 255, 243 / 255, 199 / 255),
-                    borderColor: rgb(217 / 255, 119 / 255, 6 / 255),
-                    borderWidth: 1,
-                });
-                const text = 'DUPLICATE';
-                const textSize = 9;
-                const textWidth = font.widthOfTextAtSize(text, textSize);
-                page.drawText(text, {
-                    x: x + (chipW - textWidth) / 2,
-                    y: y + (chipH - textSize) / 2 + 1.5,
                     size: textSize,
                     font,
-                    color: rgb(180 / 255, 83 / 255, 9 / 255),
+                    color: rgb(0.75, 0.15, 0.15),
+                    opacity: 0.15,
+                    rotate: degrees(45),
                 });
             }
             fs.writeFileSync(mergedPdfPath, await pdfDoc.save());
