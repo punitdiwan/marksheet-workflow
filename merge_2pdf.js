@@ -52,8 +52,8 @@ const generate_pdf = process.env.GENERATE_PDF;
             const chipH = 18;
             for (const page of pdfDoc.getPages()) {
                 const { width, height } = page.getSize();
-                const x = width - chipW - 24;
-                const y = height - chipH - 20;
+                const x = width - chipW - 29;
+                const y = height - chipH - 174;
                 page.drawRectangle({
                     x,
                     y,
