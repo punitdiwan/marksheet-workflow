@@ -61,8 +61,8 @@ const generate_pdf = process.env.GENERATE_PDF;
                     y,
                     size: textSize,
                     font,
-                    color: rgb(0.75, 0.15, 0.15),
-                    opacity: 0.15,
+                    color: rgb(0.7, 0.1, 0.1),
+                    opacity: 0.28,
                     rotate: degrees(45),
                 });
             }
