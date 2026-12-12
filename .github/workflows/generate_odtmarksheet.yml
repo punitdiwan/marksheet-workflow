@@ -29,6 +29,10 @@ on:
       TEMPLATE_HEADER:
         description: 'Template header configuration (JSON string)'
         required: false
+      IS_DUPLICATE:
+        description: 'Add duplicate chip to marksheet PDF'
+        required: false
+        default: 'false'
 
 jobs:
   build:
@@ -57,6 +61,7 @@ jobs:
           COURSE_ID="${{ github.event.inputs.COURSE_ID }}"
           STUDENT_IDS="${{ github.event.inputs.STUDENT_IDS }}"
           TEMPLATE_HEADER="${{ github.event.inputs.TEMPLATE_HEADER }}"
+          IS_DUPLICATE="${{ github.event.inputs.IS_DUPLICATE }}"
 
           echo "SCHOOL_ID=$SCHOOL_ID" >> $GITHUB_ENV
           echo "BATCH_ID=$BATCH_ID" >> $GITHUB_ENV
@@ -68,6 +73,7 @@ jobs:
           echo "COURSE_ID=$COURSE_ID" >> $GITHUB_ENV
           echo "STUDENT_IDS=$STUDENT_IDS" >> $GITHUB_ENV
           echo "TEMPLATE_HEADER=$TEMPLATE_HEADER" >> $GITHUB_ENV
+          echo "IS_DUPLICATE=$IS_DUPLICATE" >> $GITHUB_ENV
 
       - name: Install dependencies
         run: |

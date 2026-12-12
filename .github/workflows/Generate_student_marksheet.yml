@@ -29,6 +29,10 @@ on:
       STUDENT_ID:
         description: Student Id (comma-separated)
         required: true
+      IS_DUPLICATE:
+        description: Add duplicate chip to marksheet PDF
+        required: false
+        default: 'false'
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -56,6 +60,7 @@ jobs:
           JOB_ID="${{ github.event.inputs.JOB_ID }}"
           JOB_URL="${{ github.event.inputs.JOB_URL }}"
           STUDENT_ID="${{ github.event.inputs.STUDENT_ID }}"
+          IS_DUPLICATE="${{ github.event.inputs.IS_DUPLICATE }}"
 
           echo "SCHOOL_ID=$SCHOOL_ID" >> $GITHUB_ENV
           echo "BATCH_ID=$BATCH_ID" >> $GITHUB_ENV
@@ -67,6 +72,7 @@ jobs:
           echo "JOB_ID=$JOB_ID" >> $GITHUB_ENV
           echo "JOB_URL=$JOB_URL" >> $GITHUB_ENV
           echo "STUDENT_ID=$STUDENT_ID" >> $GITHUB_ENV
+          echo "IS_DUPLICATE=$IS_DUPLICATE" >> $GITHUB_ENV
           
       - name: Install dependencies
         run: |

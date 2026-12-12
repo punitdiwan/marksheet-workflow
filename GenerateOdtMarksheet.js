@@ -52,7 +52,7 @@ const yauzl = require('yauzl');
 const yazl = require('yazl');
 const sharp = require('sharp');
 const xml2js = require('xml2js');
-const { PDFDocument, rgb } = require('pdf-lib');
+const { PDFDocument, rgb, StandardFonts } = require('pdf-lib');
 require('dotenv').config();
 
 const execPromise = util.promisify(exec);
@@ -378,6 +378,40 @@ async function addWhiteOverlay(inputPdfPath, outputPdfPath, options = {}) {
         await fs.copyFile(inputPdfPath, outputPdfPath);
         console.warn(`⚠️ Copied original PDF to output path as a fallback.`);
     }
+}
+
+async function addDuplicateChip(pdfPath) {
+    const existingPdfBytes = await fs.readFile(pdfPath);
+    const pdfDoc = await PDFDocument.load(existingPdfBytes);
+    const font = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+    const chipW = 72;
+    const chipH = 18;
+    for (const page of pdfDoc.getPages()) {
+        const { width, height } = page.getSize();
+        const x = width - chipW - 24;
+        const y = height - chipH - 20;
+        page.drawRectangle({
+            x,
+            y,
+            width: chipW,
+            height: chipH,
+            color: rgb(254 / 255, 243 / 255, 199 / 255),
+            borderColor: rgb(217 / 255, 119 / 255, 6 / 255),
+            borderWidth: 1,
+        });
+        const text = 'DUPLICATE';
+        const textSize = 9;
+        const textWidth = font.widthOfTextAtSize(text, textSize);
+        page.drawText(text, {
+            x: x + (chipW - textWidth) / 2,
+            y: y + (chipH - textSize) / 2 + 1.5,
+            size: textSize,
+            font,
+            color: rgb(180 / 255, 83 / 255, 9 / 255),
+        });
+    }
+    const pdfBytes = await pdfDoc.save();
+    await fs.writeFile(pdfPath, pdfBytes);
 }
 
 async function mergePdfs(pdfPaths, outputPath) {
@@ -1440,6 +1474,11 @@ async function GenerateOdtFile() {
             console.log('🔗 Merging all generated PDFs...');
             await mergePdfs(pdfPaths, mergedPdfPath);
             console.log(`✅ Merged PDF created: ${mergedPdfPath}`);
+
+            if (process.env.IS_DUPLICATE === 'true') {
+                await addDuplicateChip(mergedPdfPath);
+                console.log('🏷️ Added DUPLICATE chip to merged PDF.');
+            }
 
             await compressPdf(mergedPdfPath, compressedPdfPath);
             const originalSize = (await fs.stat(mergedPdfPath)).size / (1024 * 1024);

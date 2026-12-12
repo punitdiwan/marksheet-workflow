@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const axios = require('axios');
 const FormData = require('form-data');
+const { PDFDocument, rgb, StandardFonts } = require('pdf-lib');
 require('dotenv').config({ path: '../.env' });
 const JOB_URL = process.env.JOB_URL;
 const school = process.env.SCHOOL_ID;
@@ -43,6 +44,38 @@ const generate_pdf = process.env.GENERATE_PDF;
         // Save the merged PDF
         const mergedPdfPath = 'merged.pdf';
         await merger.save(mergedPdfPath);
+
+        if (process.env.IS_DUPLICATE === 'true') {
+            const pdfDoc = await PDFDocument.load(fs.readFileSync(mergedPdfPath));
+            const font = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+            const chipW = 72;
+            const chipH = 18;
+            for (const page of pdfDoc.getPages()) {
+                const { width, height } = page.getSize();
+                const x = width - chipW - 24;
+                const y = height - chipH - 20;
+                page.drawRectangle({
+                    x,
+                    y,
+                    width: chipW,
+                    height: chipH,
+                    color: rgb(254 / 255, 243 / 255, 199 / 255),
+                    borderColor: rgb(217 / 255, 119 / 255, 6 / 255),
+                    borderWidth: 1,
+                });
+                const text = 'DUPLICATE';
+                const textSize = 9;
+                const textWidth = font.widthOfTextAtSize(text, textSize);
+                page.drawText(text, {
+                    x: x + (chipW - textWidth) / 2,
+                    y: y + (chipH - textSize) / 2 + 1.5,
+                    size: textSize,
+                    font,
+                    color: rgb(180 / 255, 83 / 255, 9 / 255),
+                });
+            }
+            fs.writeFileSync(mergedPdfPath, await pdfDoc.save());
+        }
     }
     const key = `templates/marksheets/${school}/result/${filename}`;
 
